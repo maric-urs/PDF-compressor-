@@ -1,0 +1,22 @@
+services:
+  pdf-tool:
+    build: .
+    container_name: pdf-compressor
+    ports:
+      - "${APP_PORT:-5000}:5000"
+    env_file:
+      - .env
+    volumes:
+      - pdf_uploads:/tmp/pdf_uploads
+      - pdf_outputs:/tmp/pdf_outputs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  pdf_uploads:
+  pdf_outputs:

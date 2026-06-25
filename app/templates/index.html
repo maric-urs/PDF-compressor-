@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app">
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">{{ app_title }}</h1>
+                    <p class="brand-subtitle">{{ app_description }}</p>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <span class="topbar-meta">Limite upload : {{ max_upload_size }} Mo</span>
+            </div>
+        </header>
+
+        <main class="content">
+            <section class="page-header">
+                <h2>Traitement des PDF</h2>
+            </section>
+
+            <div class="progress-panel" id="progress-panel" hidden>
+                <div class="progress-header">
+                    <span class="progress-label" id="progress-label">Traitement en cours…</span>
+                    <span class="progress-pct" id="progress-pct">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="stats-row" id="stats-row" hidden>
+                <div class="stat-card">
+                    <span class="stat-label">Taille originale</span>
+                    <span class="stat-value" id="stat-original">—</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label" id="stat-target-label">Résultat attendu</span>
+                    <span class="stat-value" id="stat-target">—</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Réduction</span>
+                    <span class="stat-value" id="stat-ratio">—</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Statut</span>
+                    <span class="badge" id="stat-badge">En attente</span>
+                </div>
+            </div>
+
+            <div class="card" id="proposal-card" hidden>
+                <div class="card-header">
+                    <div>
+                        <h3>Découpe recommandée</h3>
+                        <p class="card-subtitle">La compression seule est insuffisante (moins de {{ split_threshold }}% de réduction)</p>
+                    </div>
+                    <span class="badge badge-warning">Compression insuffisante</span>
+                </div>
+                <p class="proposal-message" id="proposal-message"></p>
+                <div class="proposal-details">
+                    <div class="detail-item">
+                        <span class="detail-label">Nombre de parties</span>
+                        <select id="proposal-parts-select" class="parts-select" aria-label="Nombre de parties"></select>
+                        <span class="detail-hint" id="proposal-parts-hint"></span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Pages par partie</span>
+                        <strong id="proposal-pages">—</strong>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Taille cible / partie</span>
+                        <strong id="proposal-per-part">—</strong>
+                    </div>
+                </div>
+                <div class="card-actions">
+                    <button type="button" class="btn btn-outline" id="proposal-cancel">Annuler</button>
+                    <button type="button" class="btn btn-outline" id="proposal-single">Garder 1 seul fichier</button>
+                    <button type="button" class="btn btn-primary btn-lg" id="proposal-accept">Découper et compresser</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3>Nouveau traitement</h3>
+                        <p class="card-subtitle">Importez un PDF et choisissez l'opération souhaitée</p>
+                    </div>
+                </div>
+
+                <form id="pdf-form" enctype="multipart/form-data">
+                    <div class="upload-zone" id="drop-zone">
+                        <input type="file" id="file-input" name="file" accept=".pdf" hidden>
+                        <div class="upload-content" id="upload-content">
+                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            <p>Glissez votre PDF ici ou <span class="text-link">parcourir</span></p>
+                            <span class="upload-hint">PDF uniquement — max {{ max_upload_size }} Mo</span>
+                        </div>
+                        <div class="file-row" id="file-info" hidden>
+                            <div class="file-row-left">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                                <div>
+                                    <div class="file-name" id="file-name"></div>
+                                    <div class="file-size" id="file-size"></div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-text" id="remove-file">Retirer</button>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Mode</label>
+                            <select id="mode-select" name="mode">
+                                <option value="compress" selected>Compresser</option>
+                                <option value="split">Découper</option>
+                                <option value="both">Compresser + découper</option>
+                            </select>
+                        </div>
+                        <div class="form-field" id="field-target">
+                            <label>
+                                Compression
+                                <span class="compression-badge" id="compression-display">50%</span>
+                            </label>
+                            <div class="compression-control">
+                                <span class="slider-bound">10%</span>
+                                <input type="range" id="compression-pct" min="10" max="95" step="5" value="50" class="compression-slider">
+                                <span class="slider-bound">95%</span>
+                            </div>
+                            <div class="compression-estimate" id="compression-estimate">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                Sélectionnez un fichier pour voir le résultat attendu
+                            </div>
+                        </div>
+                        <div class="form-field hidden" id="field-pages">
+                            <label for="pages-per-part">Pages par partie</label>
+                            <input type="number" id="pages-per-part" name="pages_per_part"
+                                   min="{{ min_split_pages }}" max="{{ max_split_pages }}"
+                                   step="1" value="{{ default_split_pages }}">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submit-btn" disabled>
+                            <span class="btn-text">Lancer le traitement</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card" id="results-card" hidden>
+                <div class="card-header">
+                    <div>
+                        <h3>Derniers résultats</h3>
+                        <p class="card-subtitle">Historique de la session en cours</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Fichier</th>
+                                <th>Original</th>
+                                <th>Résultat</th>
+                                <th>Réduction</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="alert alert-error" id="error-alert" hidden></div>
+            <div class="alert alert-success" id="success-alert" hidden></div>
+        </main>
+    </div>
+
+    <script>
+        window.APP_CONFIG = {
+            splitThreshold: {{ split_threshold }},
+            maxSuggestedParts: {{ max_suggested_parts }},
+            minSuggestedParts: {{ min_suggested_parts }},
+        };
+    </script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

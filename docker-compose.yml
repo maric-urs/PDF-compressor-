@@ -3,10 +3,45 @@ services:
     build: .
     container_name: pdf-compressor
     ports:
-      # Port hôte (APP_PORT dans .env) → port interne du conteneur (5000)
+      # Port hôte → port interne du conteneur (5000).
+      # Surcharge possible sans .env : APP_PORT=5080 docker compose up -d
       - "${APP_PORT:-5000}:5000"
-    env_file:
-      - .env
+    environment:
+      # --- Application ---
+      APP_HOST: "0.0.0.0"
+      APP_PORT: "5000"
+      APP_DEBUG: "false"
+      APP_TITLE: "Outil interne CACEM"
+      APP_DESCRIPTION: "Outil interne à la CACEM — aucun fichier n'est conservé."
+
+      # --- Stockage (volumes Docker, fichiers supprimés après traitement) ---
+      UPLOAD_DIR: /tmp/pdf_uploads
+      OUTPUT_DIR: /tmp/pdf_outputs
+      FILE_RETENTION_MINUTES: "30"
+
+      # --- Limites ---
+      MAX_UPLOAD_SIZE_MB: "500"
+
+      # --- Compression ---
+      DEFAULT_TARGET_SIZE_MB: "11"
+      MIN_TARGET_SIZE_MB: "0.1"
+      MAX_TARGET_SIZE_MB: "200"
+      GS_DPI_START: "150"
+      GS_DPI_MIN: "36"
+      GS_DPI_STEP: "10"
+      GS_QUALITY_START: "0.85"
+      GS_QUALITY_MIN: "0.3"
+      GS_QUALITY_STEP: "0.05"
+      GS_TIMEOUT_SECONDS: "300"
+      MAX_COMPRESSION_ITERATIONS: "10"
+      SPLIT_COMPRESSION_THRESHOLD: "5"
+
+      # --- Découpage ---
+      DEFAULT_SPLIT_PAGES: "10"
+      MIN_SPLIT_PAGES: "1"
+      MAX_SPLIT_PAGES: "500"
+      MAX_SUGGESTED_PARTS: "3"
+      MIN_SUGGESTED_PARTS: "2"
     volumes:
       - pdf_uploads:/tmp/pdf_uploads
       - pdf_outputs:/tmp/pdf_outputs

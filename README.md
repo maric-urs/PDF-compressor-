@@ -1,62 +1,40 @@
-# PDF Compressor & Splitter
+# Outil interne CACEM — PDF
 
-Outil web dockerisé pour compresser des PDF à une taille cible et/ou les découper en plusieurs parties.
+Outil web dockerisé pour compresser et découper des PDF. Aucun fichier n'est conservé au-delà du traitement.
 
-## Fonctionnalités
-
-- **Compression** : réduit un PDF pour approcher une taille cible (en Mo)
-- **Découpage** : divise un PDF en plusieurs fichiers de N pages
-- **Combiné** : compresse puis découpe en une seule opération
-- **Configuration** : toutes les options sont modifiables via le fichier `.env`
-
-## Démarrage rapide
+## Démarrage
 
 ```bash
-# 1. Copier la configuration (si besoin)
-cp .env.example .env
-
-# 2. Modifier .env selon vos besoins
-
-# 3. Lancer l'application
 docker compose up --build -d
-
-# 4. Ouvrir dans le navigateur
-# http://localhost:5000
 ```
 
-## Variables d'environnement (.env)
+Ouvrir : http://localhost:5000
 
-| Variable | Description | Défaut |
-|---|---|---|
-| `APP_PORT` | Port d'écoute | `5000` |
-| `APP_TITLE` | Titre affiché | `PDF Compressor & Splitter` |
-| `MAX_UPLOAD_SIZE_MB` | Taille max d'upload | `100` |
-| `DEFAULT_TARGET_SIZE_MB` | Taille cible par défaut | `5` |
-| `MIN_TARGET_SIZE_MB` | Taille cible minimum | `0.1` |
-| `MAX_TARGET_SIZE_MB` | Taille cible maximum | `50` |
-| `DEFAULT_SPLIT_PAGES` | Pages par partie par défaut | `10` |
-| `FILE_RETENTION_MINUTES` | Durée de conservation des fichiers | `30` |
-| `GS_DPI_START` | DPI initial Ghostscript | `150` |
-| `GS_DPI_MIN` | DPI minimum Ghostscript | `36` |
+## Configuration
 
-Voir `.env.example` pour la liste complète.
+Toute la configuration est dans `docker-compose.yml` (section `environment`). Aucun fichier `.env` n'est requis.
+
+### Changer le port (si 5000 est déjà pris)
+
+Modifier la ligne `ports` dans `docker-compose.yml`, ou lancer :
+
+```bash
+APP_PORT=5080 docker compose up --build -d
+```
+
+Puis accéder à http://localhost:5080
 
 ## Commandes utiles
 
 ```bash
-# Arrêter
 docker compose down
-
-# Voir les logs
 docker compose logs -f
-
-# Reconstruire après modification
 docker compose up --build -d
 ```
 
-## Architecture
+## Stack
 
-- **Backend** : Python / Flask
-- **Compression** : Ghostscript (itération DPI/qualité)
-- **Découpage** : pypdf
-- **Conteneur** : Docker avec Python 3.12 + Ghostscript
+- Python / Flask / Gunicorn
+- PyMuPDF (compression)
+- pypdf (découpage)
+- Docker

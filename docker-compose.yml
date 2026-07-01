@@ -4,8 +4,7 @@ services:
     container_name: pdf-compressor
     ports:
       # Port hôte → port interne du conteneur (5000).
-      # Surcharge possible sans .env : APP_PORT=5080 docker compose up -d
-      - "${APP_PORT:-5000}:5000"
+      - "${APP_PORT:-5080}:5000"
     environment:
       # --- Application ---
       APP_HOST: "0.0.0.0"

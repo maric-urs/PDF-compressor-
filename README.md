@@ -8,21 +8,21 @@ Outil web dockerisé pour compresser et découper des PDF. Aucun fichier n'est c
 docker compose up --build -d
 ```
 
-Ouvrir : http://localhost:5000
+Ouvrir : http://localhost:5080
 
 ## Configuration
 
 Toute la configuration est dans `docker-compose.yml` (section `environment`). Aucun fichier `.env` n'est requis.
 
-### Changer le port (si 5000 est déjà pris)
+**Port par défaut : 5080** (le 5000 est souvent déjà utilisé sur les serveurs).
+
+### Changer le port
 
 Modifier la ligne `ports` dans `docker-compose.yml`, ou lancer :
 
 ```bash
-APP_PORT=5080 docker compose up --build -d
+APP_PORT=8080 docker compose up --build -d
 ```
-
-Puis accéder à http://localhost:5080
 
 ## Commandes utiles
 
